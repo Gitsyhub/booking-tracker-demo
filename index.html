@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Booking Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef3f8;
+      color: #1f2933;
+      line-height: 1.5;
+    }
+
+    .app {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    header {
+      margin-bottom: 26px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2.1rem;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #62707f;
+      font-size: 1rem;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #dce3ea;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(31, 41, 51, 0.09);
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr 180px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid #c9d3dd;
+      border-radius: 6px;
+      padding: 12px 13px;
+      font: inherit;
+      color: #1f2933;
+      background: #ffffff;
+    }
+
+    textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 3px solid #cfe3ff;
+      border-color: #2f80ed;
+    }
+
+    .form-actions,
+    .booking-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      background: #1769e0;
+      color: #ffffff;
+      padding: 13px 20px;
+      box-shadow: 0 10px 20px rgba(23, 105, 224, 0.28);
+    }
+
+    .secondary-button {
+      background: #e8eef5;
+      color: #1f2933;
+    }
+
+    .danger-button {
+      background: #ffe8e8;
+      color: #b42318;
+    }
+
+    button:hover {
+      filter: brightness(0.97);
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 38px 0 18px;
+      padding-top: 26px;
+      border-top: 1px solid #e6edf3;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .count {
+      color: #62707f;
+      font-size: 0.95rem;
+    }
+
+    .booking-list {
+      display: grid;
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .booking-card {
+      display: grid;
+      gap: 14px;
+      border: 1px solid #dce3ea;
+      border-radius: 8px;
+      padding: 18px;
+      background: #ffffff;
+      box-shadow: 0 8px 20px rgba(31, 41, 51, 0.05);
+    }
+
+    .booking-card.today {
+      border-color: #a9d8bd;
+      background: #f2fbf6;
+      box-shadow: 0 8px 20px rgba(47, 128, 91, 0.08);
+    }
+
+    .booking-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .booking-name {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .booking-date {
+      color: #2f80ed;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .booking-notes {
+      margin: 0;
+      color: #4d5b68;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .empty-message {
+      margin: 0;
+      padding: 24px 18px;
+      border: 1px dashed #c9d3dd;
+      border-radius: 8px;
+      color: #62707f;
+      text-align: center;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 20px 14px;
+      }
+
+      .panel {
+        padding: 18px 14px;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      header {
+        margin-bottom: 20px;
+      }
+
+      form {
+        gap: 15px;
+        margin-bottom: 28px;
+      }
+
+      .form-row,
+      .booking-top {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+
+      .list-header {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-top: 34px;
+        padding-top: 22px;
+      }
+
+      .booking-card {
+        padding: 16px;
+      }
+
+      .booking-date {
+        white-space: normal;
+      }
+
+      .form-actions button,
+      .booking-actions button {
+        flex: 1 1 130px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Simple Booking Tracker</h1>
+      <p class="subtitle">Keep all your bookings organised in one place</p>
+    </header>
+
+    <section class="panel" aria-label="Booking tracker">
+      <form id="bookingForm">
+        <input type="hidden" id="bookingId" />
+
+        <div class="form-row">
+          <label>
+            Name
+            <input id="bookingName" type="text" placeholder="Sarah Johnson - kitchen quote" required />
+          </label>
+
+          <label>
+            Date
+            <input id="bookingDate" type="date" required />
+          </label>
+        </div>
+
+        <label>
+          Notes
+          <textarea id="bookingNotes" placeholder="Example: Measure windows, confirm access time, bring sample colours"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button class="primary-button" id="saveButton" type="submit">+ Add Booking</button>
+          <button class="secondary-button" id="cancelButton" type="button" hidden>Cancel edit</button>
+        </div>
+      </form>
+
+      <div class="list-header">
+        <h2>Your Bookings</h2>
+        <span class="count" id="bookingCount">0 bookings</span>
+      </div>
+
+      <ul class="booking-list" id="bookingList"></ul>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = "bookingJobTracker.bookings";
+
+    const bookingForm = document.querySelector("#bookingForm");
+    const bookingIdInput = document.querySelector("#bookingId");
+    const bookingNameInput = document.querySelector("#bookingName");
+    const bookingDateInput = document.querySelector("#bookingDate");
+    const bookingNotesInput = document.querySelector("#bookingNotes");
+    const saveButton = document.querySelector("#saveButton");
+    const cancelButton = document.querySelector("#cancelButton");
+    const bookingList = document.querySelector("#bookingList");
+    const bookingCount = document.querySelector("#bookingCount");
+
+    let bookings = loadBookings();
+
+    renderBookings();
+
+    bookingForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const booking = {
+        id: bookingIdInput.value || Date.now().toString(),
+        name: bookingNameInput.value.trim(),
+        date: bookingDateInput.value,
+        notes: bookingNotesInput.value.trim()
+      };
+
+      if (!booking.name || !booking.date) {
+        return;
+      }
+
+      if (bookingIdInput.value) {
+        bookings = bookings.map(function (item) {
+          return item.id === booking.id ? booking : item;
+        });
+      } else {
+        bookings.push(booking);
+      }
+
+      saveBookings();
+      resetForm();
+      renderBookings();
+    });
+
+    cancelButton.addEventListener("click", resetForm);
+
+    bookingList.addEventListener("click", function (event) {
+      const button = event.target.closest("button");
+
+      if (!button) {
+        return;
+      }
+
+      const bookingId = button.dataset.id;
+
+      if (button.dataset.action === "edit") {
+        editBooking(bookingId);
+      }
+
+      if (button.dataset.action === "delete") {
+        deleteBooking(bookingId);
+      }
+    });
+
+    function loadBookings() {
+      const savedBookings = localStorage.getItem(storageKey);
+      return savedBookings ? JSON.parse(savedBookings) : [];
+    }
+
+    function saveBookings() {
+      localStorage.setItem(storageKey, JSON.stringify(bookings));
+    }
+
+    function renderBookings() {
+      bookingList.innerHTML = "";
+      bookingCount.textContent = getBookingCountText();
+
+      if (bookings.length === 0) {
+        bookingList.innerHTML = '<li class="empty-message">Your booking list is empty for now. Add a booking above when you are ready.</li>';
+        return;
+      }
+
+      bookings
+        .slice()
+        .sort(function (first, second) {
+          return first.date.localeCompare(second.date);
+        })
+        .forEach(function (booking) {
+          const listItem = document.createElement("li");
+          listItem.className = "booking-card";
+
+          if (isToday(booking.date)) {
+            listItem.classList.add("today");
+          }
+
+          listItem.innerHTML = `
+            <div class="booking-top">
+              <h3 class="booking-name"></h3>
+              <span class="booking-date"></span>
+            </div>
+            <p class="booking-notes"></p>
+            <div class="booking-actions">
+              <button class="secondary-button" type="button" data-action="edit" data-id="${booking.id}">Edit</button>
+              <button class="danger-button" type="button" data-action="delete" data-id="${booking.id}">Delete</button>
+            </div>
+          `;
+
+          listItem.querySelector(".booking-name").textContent = booking.name;
+          listItem.querySelector(".booking-date").textContent = formatDate(booking.date);
+          listItem.querySelector(".booking-notes").textContent = booking.notes || "No notes added.";
+
+          bookingList.appendChild(listItem);
+        });
+    }
+
+    function editBooking(id) {
+      const booking = bookings.find(function (item) {
+        return item.id === id;
+      });
+
+      if (!booking) {
+        return;
+      }
+
+      bookingIdInput.value = booking.id;
+      bookingNameInput.value = booking.name;
+      bookingDateInput.value = booking.date;
+      bookingNotesInput.value = booking.notes;
+      saveButton.textContent = "Save changes";
+      cancelButton.hidden = false;
+      bookingNameInput.focus();
+    }
+
+    function deleteBooking(id) {
+      const shouldDelete = confirm("Delete this booking?");
+
+      if (!shouldDelete) {
+        return;
+      }
+
+      bookings = bookings.filter(function (booking) {
+        return booking.id !== id;
+      });
+
+      saveBookings();
+      resetForm();
+      renderBookings();
+    }
+
+    function resetForm() {
+      bookingForm.reset();
+      bookingIdInput.value = "";
+      saveButton.textContent = "+ Add Booking";
+      cancelButton.hidden = true;
+    }
+
+    function formatDate(dateValue) {
+      const date = new Date(dateValue + "T00:00:00");
+
+      return date.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function getBookingCountText() {
+      const count = bookings.length;
+      return count === 1 ? "1 booking" : count + " bookings";
+    }
+
+    function isToday(dateValue) {
+      const today = new Date();
+      const selectedDate = new Date(dateValue + "T00:00:00");
+
+      return (
+        selectedDate.getFullYear() === today.getFullYear() &&
+        selectedDate.getMonth() === today.getMonth() &&
+        selectedDate.getDate() === today.getDate()
+      );
+    }
+  </script>
+</body>
+</html>
